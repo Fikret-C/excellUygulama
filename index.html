@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Word - Etkileşimli Eğitim Oyunu</title>
+    <style>
+        :root {
+            --word-blue: #2b579a;
+            --word-dark: #1e3e70;
+            --word-light: #e8eff8;
+            --accent: #0078d4;
+            --success: #107c10;
+            --success-bg: #dff6dd;
+            --error: #d13438;
+            --error-bg: #fde7e9;
+            --bg: #f3f2f1;
+            --card-bg: #ffffff;
+            --text: #323130;
+            --muted: #605e5c;
+            --border: #edebe9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Üst Başlık */
+        header {
+            background: linear-gradient(135deg, var(--word-blue), var(--word-dark));
+            color: white;
+            padding: 1.2rem 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .word-icon {
+            background: white;
+            color: var(--word-blue);
+            font-weight: 900;
+            font-size: 1.5rem;
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .brand h1 {
+            font-size: 1.35rem;
+            font-weight: 600;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            opacity: 0.85;
+        }
+
+        .score-board {
+            display: flex;
+            gap: 15px;
+            background: rgba(255,255,255,0.15);
+            padding: 8px 16px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        /* Ana Konteyner */
+        main {
+            max-width: 1000px;
+            width: 95%;
+            margin: 2rem auto;
+            flex: 1;
+        }
+
+        /* Sekmeler */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--muted);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background: var(--word-light);
+            color: var(--word-blue);
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: var(--word-blue);
+            border-bottom: 3px solid var(--word-blue);
+            box-shadow: 0 4px 10px rgba(43, 87, 154, 0.15);
+        }
+
+        /* Oyun Kartı */
+        .game-panel {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 2rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .game-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            color: var(--word-blue);
+            font-size: 1.25rem;
+        }
+
+        .panel-header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--word-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--word-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--word-blue);
+            color: var(--word-blue);
+        }
+
+        .btn-outline:hover {
+            background: var(--word-light);
+        }
+
+        /* BÖLÜM 1: BOŞLUK DOLDURMA */
+        .word-bank {
+            background: var(--word-light);
+            padding: 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            border: 1px dashed var(--word-blue);
+        }
+
+        .word-chip {
+            background: white;
+            color: var(--word-blue);
+            border: 2px solid var(--word-blue);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .word-chip:hover {
+            transform: translateY(-2px);
+            background: var(--word-blue);
+            color: white;
+        }
+
+        .word-chip.selected {
+            background: var(--word-blue);
+            color: white;
+            box-shadow: 0 0 0 3px rgba(43, 87, 154, 0.3);
+        }
+
+        .word-chip.used {
+            opacity: 0.35;
+            pointer-events: none;
+            text-decoration: line-through;
+        }
+
+        .questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .question-item {
+            background: #faf9f8;
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--word-blue);
+            line-height: 1.8;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .q-num {
+            background: var(--word-blue);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .drop-zone {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 130px;
+            height: 34px;
+            padding: 0 12px;
+            margin: 0 6px;
+            border: 2px dashed #a19f9d;
+            border-radius: 6px;
+            background: white;
+            color: var(--word-blue);
+            font-weight: 700;
+            cursor: pointer;
+            vertical-align: middle;
+            transition: all 0.2s;
+        }
+
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: var(--word-blue);
+            background: var(--word-light);
+        }
+
+        .drop-zone.filled {
+            border-style: solid;
+            border-color: var(--word-blue);
+            background: var(--word-light);
+        }
+
+        .drop-zone.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .drop-zone.wrong {
+            border-color: var(--error);
+            background: var(--error-bg);
+            color: var(--error);
+        }
+
+        .actions-bar {
+            margin-top: 1.8rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* BÖLÜM 2: EŞLEŞTİRME OYUNU */
+        .matching-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .col-title {
+            font-weight: 700;
+            color: var(--muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .match-card {
+            padding: 14px 16px;
+            background: #faf9f8;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 60px;
+            user-select: none;
+        }
+
+        .match-card:hover:not(.matched) {
+            border-color: var(--word-blue);
+            background: var(--word-light);
+            transform: translateX(3px);
+        }
+
+        .match-card.selected {
+            border-color: var(--word-blue);
+            background: var(--word-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(43, 87, 154, 0.25);
+        }
+
+        .match-card.matched {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: var(--success);
+            cursor: default;
+            font-weight: 600;
+        }
+
+        .match-card.error-shake {
+            border-color: var(--error);
+            background: var(--error-bg);
+            color: var(--error);
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: rgba(16, 124, 16, 0.15);
+            color: var(--success);
+            margin-left: 8px;
+        }
+
+        /* Geri Bildirim Kutusu */
+        .feedback-banner {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+
+        .feedback-banner.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-banner.success {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .feedback-banner.info {
+            background: var(--word-light);
+            color: var(--word-blue);
+            border: 1px solid var(--word-blue);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.2rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 700px) {
+            .matching-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .game-panel {
+                padding: 1.2rem;
+            }
+            .question-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="word-icon">W</div>
+        <div>
+            <h1>Microsoft Word Öğrenme Oyunu</h1>
+            <p>Boşluk Doldurma ve Terim Eşleştirme Etkinliği</p>
+        </div>
+    </div>
+    <div class="score-board">
+        <div class="stat">🏆 Puan: <span id="totalScore">0</span></div>
+        <div class="stat">✅ Doğru: <span id="correctCount">0</span></div>
+    </div>
+</header>
+
+<main>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('fill')">📝 1. Bölüm: Boşluk Doldurma</button>
+        <button class="tab-btn" onclick="switchTab('match')">🔗 2. Bölüm: Eşleştirme Oyunu</button>
+    </div>
+
+    <!-- BÖLÜM 1: BOŞLUK DOLDURMA -->
+    <section id="fill-panel" class="game-panel active">
+        <div class="panel-header">
+            <div>
+                <h2>Boşluk Doldurma Etkinliği</h2>
+                <p>Kelime havuzundaki terimleri sürükleyip boşluklara bırakın (veya önce kelimeye, sonra boşluğa tıklayın).</p>
+            </div>
+            <button class="btn btn-outline" onclick="initFillGame()">🔄 Sıfırla</button>
+        </div>
+
+        <div class="word-bank" id="wordBank"></div>
+        <div class="questions-list" id="questionsList"></div>
+
+        <div id="fillFeedback" class="feedback-banner"></div>
+
+        <div class="actions-bar">
+            <button class="btn btn-primary" onclick="checkFillAnswers()">✔️ Cevapları Kontrol Et</button>
+        </div>
+    </section>
+
+    <!-- BÖLÜM 2: EŞLEŞTİRME -->
+    <section id="match-panel" class="game-panel">
+        <div class="panel-header">
+            <div>
+                <h2>Terim ve Kısayol Eşleştirme</h2>
+                <p>Sol sütundan bir Microsoft Word kavramı seçin, ardından sağ sütundan görevini seçerek eşleştirin.</p>
+            </div>
+            <button class="btn btn-outline" onclick="initMatchGame()">🔄 Karıştır ve Başlat</button>
+        </div>
+
+        <div class="matching-grid">
+            <div class="match-column">
+                <div class="col-title">Kavram / Kısayol</div>
+                <div id="leftColumn" class="match-column"></div>
+            </div>
+            <div class="match-column">
+                <div class="col-title">Görevi / Açıklaması</div>
+                <div id="rightColumn" class="match-column"></div>
+            </div>
+        </div>
+
+        <div id="matchFeedback" class="feedback-banner"></div>
+    </section>
+</main>
+
+<footer>
+    Microsoft Word Temel Kavramlar Etkileşimli Çalışma Sayfası
+</footer>
+
+<script>
+    // --- GENEL DURUM ---
+    let totalScore = 0;
+    let totalCorrect = 0;
+
+    function updateHeaderStats() {
+        document.getElementById('totalScore').textContent = totalScore;
+        document.getElementById('correctCount').textContent = totalCorrect;
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+
+        if (tab === 'fill') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('fill-panel').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('match-panel').classList.add('active');
+        }
+    }
+
+    function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // --- BÖLÜM 1: BOŞLUK DOLDURMA VERİLERİ ---
+    const fillQuestions = [
+        { before: "Seçili bir metni kopyalamak için klavyeden", answer: "Ctrl + C", after: "kısayol tuşları kullanılır." },
+        { before: "Yapılan son işlemi geri almak için", answer: "Ctrl + Z", after: "tuş bileşimine basılır." },
+        { before: "Her sayfanın en üst kısmında tekrar eden başlık veya bilgi alanına", answer: "Üstbilgi", after: "denir." },
+        { before: "Metni sola, ortaya, sağa veya iki yana yaslamak için Giriş sekmesindeki", answer: "Paragraf", after: "grubu kullanılır." },
+        { before: "Sayfa yönünü Dikey veya Yatay olarak değiştirmek için", answer: "Düzen", after: "sekmesine girilir." },
+        { before: "Kopyalanan veya kesilen metni istenilen yere eklemek için", answer: "Ctrl + V", after: "kısayolu kullanılır." },
+        { before: "Yazının rengini, boyutunu ve stilini değiştirmek için", answer: "Yazı Tipi", after: "grubu kullanılır." },
+        { before: "Belgeyi hızlı bir şekilde kaydetmek için", answer: "Ctrl + S", after: "kısayoluna basılır." }
+    ];
+
+    let selectedWordChip = null;
+    let fillCheckedScoreAdded = 0;
+
+    function initFillGame() {
+        const wordBank = document.getElementById('wordBank');
+        const questionsList = document.getElementById('questionsList');
+        const feedback = document.getElementById('fillFeedback');
+
+        wordBank.innerHTML = '';
+        questionsList.innerHTML = '';
+        feedback.className = 'feedback-banner';
+        feedback.textContent = '';
+        selectedWordChip = null;
+
+        // Önceki puandan bu bölümü düş (sıfırlanırsa)
+        totalScore -= fillCheckedScoreAdded;
+        totalCorrect -= (fillCheckedScoreAdded / 10);
+        fillCheckedScoreAdded = 0;
+        updateHeaderStats();
+
+        // Kelimeleri karıştır ve oluştur
+        const words = shuffleArray(fillQuestions.map(q => q.answer));
+        words.forEach((word, index) => {
+            const chip = document.createElement('div');
+            chip.className = 'word-chip';
+            chip.textContent = word;
+            chip.draggable = true;
+            chip.dataset.word = word;
+            chip.id = `chip-${index}`;
+
+            // Tıklama ile seçme
+            chip.addEventListener('click', () => {
+                if (chip.classList.contains('used')) return;
+                document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('selected'));
+                if (selectedWordChip === chip) {
+                    selectedWordChip = null;
+                } else {
+                    chip.classList.add('selected');
+                    selectedWordChip = chip;
+                }
+            });
+
+            // Sürükleme başlatma
+            chip.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', word);
+                e.dataTransfer.setData('chipId', chip.id);
+                selectedWordChip = chip;
+            });
+
+            wordBank.appendChild(chip);
+        });
+
+        // Soruları oluştur
+        fillQuestions.forEach((q, idx) => {
+            const item = document.createElement('div');
+            item.className = 'question-item';
+
+            const num = document.createElement('span');
+            num.className = 'q-num';
+            num.textContent = idx + 1;
+
+            const textWrapper = document.createElement('div');
+            textWrapper.innerHTML = `${q.before} <span class="drop-zone" data-answer="${q.answer}" data-index="${idx}">...</span> ${q.after}`;
+
+            item.appendChild(num);
+            item.appendChild(textWrapper);
+            questionsList.appendChild(item);
+        });
+
+        // Boşluklara olay dinleyicileri ekle
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('click', () => {
+                // Eğer doluysa ve tıklanırsa kelimeyi geri gönder
+                if (zone.dataset.filledWord && !selectedWordChip) {
+                    releaseWordFromZone(zone);
+                    return;
+                }
+                // Seçili kelime varsa yerleştir
+                if (selectedWordChip) {
+                    if (zone.dataset.filledWord) {
+                        releaseWordFromZone(zone);
+                    }
+                    placeWordInZone(zone, selectedWordChip);
+                    selectedWordChip.classList.remove('selected');
+                    selectedWordChip = null;
+                }
+            });
+
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const chipId = e.dataTransfer.getData('chipId');
+                const chip = document.getElementById(chipId);
+                if (chip && !chip.classList.contains('used')) {
+                    if (zone.dataset.filledWord) {
+                        releaseWordFromZone(zone);
+                    }
+                    placeWordInZone(zone, chip);
+                    selectedWordChip = null;
+                }
+            });
+        });
+    }
+
+    function placeWordInZone(zone, chip) {
+        zone.textContent = chip.dataset.word;
+        zone.dataset.filledWord = chip.dataset.word;
+        zone.dataset.chipId = chip.id;
+        zone.classList.add('filled');
+        zone.classList.remove('correct', 'wrong');
+        chip.classList.add('used');
+    }
+
+    function releaseWordFromZone(zone) {
+        const chipId = zone.dataset.chipId;
+        if (chipId) {
+            const chip = document.getElementById(chipId);
+            if (chip) chip.classList.remove('used');
+        }
+        zone.textContent = '...';
+        delete zone.dataset.filledWord;
+        delete zone.dataset.chipId;
+        zone.classList.remove('filled', 'correct', 'wrong');
+    }
+
+    function checkFillAnswers() {
+        const zones = document.querySelectorAll('.drop-zone');
+        let correct = 0;
+
+        // Önceki puanı temizle
+        totalScore -= fillCheckedScoreAdded;
+        totalCorrect -= (fillCheckedScoreAdded / 10);
+
+        zones.forEach(zone => {
+            zone.classList.remove('correct', 'wrong');
+            const userAns = zone.dataset.filledWord;
+            const trueAns = zone.dataset.answer;
+
+            if (userAns === trueAns) {
+                zone.classList.add('correct');
+                correct++;
+            } else if (userAns) {
+                zone.classList.add('wrong');
+            }
+        });
+
+        fillCheckedScoreAdded = correct * 10;
+        totalScore += fillCheckedScoreAdded;
+        totalCorrect += correct;
+        updateHeaderStats();
+
+        const feedback = document.getElementById('fillFeedback');
+        feedback.classList.add('show');
+        if (correct === fillQuestions.length) {
+            feedback.className = 'feedback-banner show success';
+            feedback.textContent = `🎉 Harika! Tüm boşlukları (${correct}/${fillQuestions.length}) doğru doldurdunuz! (+${correct * 10} Puan)`;
+        } else {
+            feedback.className = 'feedback-banner show info';
+            feedback.textContent = `📊 Sonuç: ${fillQuestions.length} sorudan ${correct} tanesi doğru. Kırmızı kutucuklara tıklayıp kelimeleri değiştirebilirsiniz.`;
+        }
+    }
+
+    // --- BÖLÜM 2: EŞLEŞTİRME OYUNU VERİLERİ ---
+    const matchPairs = [
+        { id: 1, left: "Ctrl + X", right: "Seçili metni veya nesneyi keser" },
+        { id: 2, left: "Ctrl + P", right: "Belgeyi yazdırma ekranını açar" },
+        { id: 3, left: "Ctrl + A", right: "Belgedeki tüm içeriği seçer" },
+        { id: 4, left: "Biçim Boyacısı", right: "Bir metnin stilini başka bir metne kopyalar" },
+        { id: 5, left: "Altbilgi", right: "Sayfa sonuna sayfa numarası veya not ekler" },
+        { id: 6, left: "Ctrl + F", right: "Belge içinde belirli bir kelimeyi arar" },
+        { id: 7, left: "Madde İşaretleri", right: "Sırasız liste oluşturmak için kullanılır" },
+        { id: 8, left: "Satır Aralığı", right: "Satırlar arasındaki dikey boşluğu ayarlar" }
+    ];
+
+    let selectedLeft = null;
+    let selectedRight = null;
+    let matchedCount = 0;
+    let matchScoreAdded = 0;
+
+    function initMatchGame() {
+        const leftCol = document.getElementById('leftColumn');
+        const rightCol = document.getElementById('rightColumn');
+        const feedback = document.getElementById('matchFeedback');
+
+        leftCol.innerHTML = '';
+        rightCol.innerHTML = '';
+        feedback.className = 'feedback-banner';
+        feedback.textContent = '';
+
+        // Sıfırlama durumunda puanı geri al
+        totalScore -= matchScoreAdded;
+        totalCorrect -= (matchScoreAdded / 15);
+        matchScoreAdded = 0;
+        matchedCount = 0;
+        selectedLeft = null;
+        selectedRight = null;
+        updateHeaderStats();
+
+        const leftItems = shuffleArray(matchPairs);
+        const rightItems = shuffleArray(matchPairs);
+
+        leftItems.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.textContent = item.left;
+            card.dataset.id = item.id;
+            card.dataset.side = 'left';
+            card.addEventListener('click', () => handleMatchClick(card, 'left'));
+            leftCol.appendChild(card);
+        });
+
+        rightItems.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.textContent = item.right;
+            card.dataset.id = item.id;
+            card.dataset.side = 'right';
+            card.addEventListener('click', () => handleMatchClick(card, 'right'));
+            rightCol.appendChild(card);
+        });
+    }
+
+    function handleMatchClick(card, side) {
+        if (card.classList.contains('matched')) return;
+
+        if (side === 'left') {
+            if (selectedLeft) selectedLeft.classList.remove('selected');
+            selectedLeft = card;
+            card.classList.add('selected');
+        } else {
+            if (selectedRight) selectedRight.classList.remove('selected');
+            selectedRight = card;
+            card.classList.add('selected');
+        }
+
+        // İki taraftan da seçim yapıldıysa kontrol et
+        if (selectedLeft && selectedRight) {
+            const lCard = selectedLeft;
+            const rCard = selectedRight;
+            selectedLeft = null;
+            selectedRight = null;
+
+            if (lCard.dataset.id === rCard.dataset.id) {
+                // Doğru eşleşme
+                lCard.classList.remove('selected');
+                rCard.classList.remove('selected');
+                lCard.classList.add('matched');
+                rCard.classList.add('matched');
+
+                lCard.innerHTML += ' <span class="badge">✓</span>';
+                rCard.innerHTML += ' <span class="badge">✓</span>';
+
+                matchedCount++;
+                matchScoreAdded += 15;
+                totalScore += 15;
+                totalCorrect += 1;
+                updateHeaderStats();
+
+                if (matchedCount === matchPairs.length) {
+                    const feedback = document.getElementById('matchFeedback');
+                    feedback.className = 'feedback-banner show success';
+                    feedback.textContent = `🏆 Tebrikler! Tüm Microsoft Word terimlerini eksiksiz eşleştirdiniz! (+${matchPairs.length * 15} Puan)`;
+                }
+            } else {
+                // Yanlış eşleşme
+                lCard.classList.remove('selected');
+                rCard.classList.remove('selected');
+                lCard.classList.add('error-shake');
+                rCard.classList.add('error-shake');
+
+                setTimeout(() => {
+                    lCard.classList.remove('error-shake');
+                    rCard.classList.remove('error-shake');
+                }, 450);
+            }
+        }
+    }
+
+    // Başlangıçta oyunları yükle
+    initFillGame();
+    initMatchGame();
+</script>
+
+</body>
+</html>
